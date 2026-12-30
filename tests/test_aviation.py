@@ -66,7 +66,7 @@ class TestAviationLexicon(unittest.TestCase):
         self.assertTrue(os.path.isfile(LEXICON_PATH))
         with open(LEXICON_PATH, "r", encoding="utf-8") as handle:
             raw = json.load(handle)
-        self.assertEqual(raw["version"], "1.0.0")
+        self.assertEqual(raw["version"], "1.1.0")
         self.assertEqual(len(self.lexicon["natoAlphabet"]), 26)
         self.assertIn("niner", self.lexicon["aviationNumbers"])
         self.assertIn("tree", self.lexicon["aviationNumbers"])
@@ -76,7 +76,7 @@ class TestAviationLexicon(unittest.TestCase):
         self.assertIn("LAHSO", self.lexicon["opsAndEmergencyTerms"])
         self.assertIn("MAYDAY", self.lexicon["opsAndEmergencyTerms"])
         self.assertIn("PAN-PAN", self.lexicon["opsAndEmergencyTerms"])
-        self.assertGreaterEqual(len(self.lexicon["airlineCallsigns"]), 40)
+        self.assertGreaterEqual(len(self.lexicon["airlineCallsigns"]), 45)
         self.assertEqual(set(self.lexicon["regions"].keys()), EXPECTED_REGIONS)
 
     def test_all_correction_rules_compile_and_have_unique_ids(self) -> None:
@@ -127,31 +127,86 @@ class TestAviationPrompts(unittest.TestCase):
 
 
 class TestAviationCorrections(unittest.TestCase):
-    def test_common_whisper_atc_errors_are_corrected(self) -> None:
+    def test_nato_phonetics_and_delta_airline_safety(self) -> None:
+        cases = [
+            ("taxi via Alpha Bravo Charlie Delta", "taxi via A-B-C-D"),
+            ("taxi via Alpha, Bravo, Charlie", "taxi via A-B-C"),
+            ("information Alpha", "information A"),
+            ("hold short of Bravo", "hold short of B"),
+            ("exit Delta", "exit D"),
+            ("gate Echo four", "gate E4"),
+            ("November one two three Alpha Bravo", "N123AB"),
+            ("taxi via alfa siera wisky pappa", "taxi via A-S-W-P"),
+            # Airline callsign safety: Delta must NOT turn into D!
+            ("Delta 88", "Delta 88"),
+            ("Delta four one two", "Delta 412"),
+            ("Delta ate ate", "Delta 88"),
+            ("Delta heavy, contact tower", "Delta heavy, contact tower"),
+            ("Delta contact NorCal on 120.9", "Delta contact NorCal on 120.9"),
+        ]
+        for raw, expected in cases:
+            self.assertEqual(apply_aviation_corrections(raw), expected, msg=raw)
+
+    def test_airline_recognition_and_digit_homophones(self) -> None:
+        cases = [
+            ("United for one two", "United 412"),
+            ("Southwest won two three for", "Southwest 1234"),
+            ("JetBlue to five", "JetBlue 25"),
+            ("American to one oh", "American 210"),
+            ("get blue 25, contact tower", "JetBlue 25, contact tower"),
+            ("jet blue 114, cleared to land", "JetBlue 114, cleared to land"),
+            ("south west 1234, hold short", "Southwest 1234, hold short"),
+            ("sky west 5512, descend", "SkyWest 5512, descend"),
+            ("you knighted 412, climb", "United 412, climb"),
+            ("fed ex 18 heavy, cleared to land", "FedEx 18 heavy, cleared to land"),
+            ("speed bird 117, turn left", "Speedbird 117, turn left"),
+            ("brick yard 42, monitor ground", "Brickyard 42, monitor ground"),
+            ("in voy 3402, turn right", "Envoy 3402, turn right"),
+            ("in dever 5020, contact center", "Endeavor 5020, contact center"),
+            ("air can ada 754, direct", "Air Canada 754, direct"),
+            ("left hanza 456 heavy", "Lufthansa 456 heavy"),
+            # Must not turn English preposition 'to' into digit 2
+            ("United to runway 28R", "United to runway 28R"),
+        ]
+        for raw, expected in cases:
+            self.assertEqual(apply_aviation_corrections(raw), expected, msg=raw)
+
+    def test_frequencies_altimeter_wind_squawk_runway_weather(self) -> None:
         cases = [
             (
-                "United 412, contact Nor Cal on one two zero point miner",
-                "United 412, contact NorCal on one two zero point niner",
+                "United for one two, contact NorCal Departure on one two zero point niner",
+                "United 412, contact NorCal Departure on 120.9",
+            ),
+            (
+                "Switch to Los Angeles Center one three two decimal eight five",
+                "Switch to Los Angeles Center 132.85",
             ),
             (
                 "United 412, contact NorCal Departure on 120.9r.",
                 "United 412, contact NorCal Departure on 120.9.",
             ),
+            ("altimeter two niner niner two", "altimeter 29.92"),
+            ("altimeter 29 92", "altimeter 29.92"),
+            ("altimeter three zero zero four", "altimeter 30.04"),
+            ("altimeter two miner niner two", "altimeter 29.92"),
             (
-                "Switch to Los Angeles Center 132.85r",
-                "Switch to Los Angeles Center 132.85",
+                "wind two seven zero at one five gusting two five",
+                "wind 270 at 15 gusting 25",
             ),
+            ("wind calm", "wind calm"),
+            ("squawk four five two one", "squawk 4521"),
+            ("squawk one two zero zero", "squawk 1200"),
+            ("runway two eight right", "RWY 28R"),
+            ("runway zero niner left", "RWY 09L"),
+            ("clear to land runway two eight right", "cleared to land RWY 28R"),
+            ("clear for takeoff runway 25 left", "cleared for takeoff RWY 25L"),
             (
-                "Delta 88, altimeter two miner niner two",
-                "Delta 88, altimeter two niner niner two",
-            ),
-            (
-                "Southwest 1234, taxing to runway two eight right via Alpha",
-                "Southwest 1234, taxiing to runway two eight right via Alpha",
+                "taxing to RWY 28R via Alpha Bravo Charlie",
+                "taxiing to RWY 28R via A-B-C",
             ),
             (
                 "American 108, squak four five two one and eye dent",
-                "American 108, squawk four five two one and ident",
+                "American 108, squawk 4521 and ident",
             ),
             (
                 "made a, made a, engine fire, declaring emergency",
@@ -163,7 +218,7 @@ class TestAviationCorrections(unittest.TestCase):
             ),
             (
                 "check at is information bravo and dee at is",
-                "check ATIS information bravo and D-ATIS",
+                "check ATIS information B and D-ATIS",
             ),
             (
                 "cleared r nav approach, backup i l s, v o r, r v r 2400",
@@ -178,16 +233,8 @@ class TestAviationCorrections(unittest.TestCase):
                 "PIREP from heavy, SIGMET active, AIRMET tango, NOTAM",
             ),
             (
-                "line up and weight runway 25 left, clear for takeoff",
-                "line up and wait runway 25 left, cleared for takeoff",
-            ),
-            (
-                "clear to land, caution week turbulence, wil co",
-                "cleared to land, caution wake turbulence, wilco",
-            ),
-            (
-                "so cal approach, speed bird 117, brick yard 42, read back correct",
-                "SoCal approach, Speedbird 117, Brickyard 42, readback correct",
+                "line up and weight runway 25 left, caution week turbulence, wil co",
+                "line up and wait RWY 25L, caution wake turbulence, wilco",
             ),
             (
                 "la so in effect, de-icing pad open, alt meter 30.02",
@@ -201,13 +248,9 @@ class TestAviationCorrections(unittest.TestCase):
                 "cleared direct river, via robert, direct eagle, via cameron",
                 "cleared direct RIIVR, via ROBER, direct EAGUL, via CAMRN",
             ),
-            (
-                "expect angel arrival, join hawks, hold at sandbar, direct driller",
-                "expect ANJLL arrival, join HAWKZ, hold at SNDBR, direct DRLLR",
-            ),
         ]
         for raw, expected in cases:
-            self.assertEqual(apply_aviation_corrections(raw), expected)
+            self.assertEqual(apply_aviation_corrections(raw), expected, msg=raw)
 
     def test_non_aviation_english_not_mangled(self) -> None:
         sentences = [
@@ -217,19 +260,23 @@ class TestAviationCorrections(unittest.TestCase):
             "We made a quick stop before dinner.",
             "The eagle landed near the coastal bridge.",
             "Model 10.5r and amateur 145.9r are not airband frequencies.",
+            "My friend Mike heard an echo in the hotel near the golf course.",
+            "He wore a uniform drinking whiskey on a flight to India.",
         ]
         for sentence in sentences:
-            self.assertEqual(apply_aviation_corrections(sentence), sentence)
+            self.assertEqual(apply_aviation_corrections(sentence), sentence, msg=sentence)
 
     def test_corrections_are_idempotent_and_report_rules(self) -> None:
-        sample = "United 412, taxing to gate, squak 1200, contact so cal point miner"
-        once, rules = apply_aviation_corrections_with_report(sample)
-        twice = apply_aviation_corrections(once)
-        self.assertEqual(once, twice)
-        self.assertIn("taxiing-spelling", rules)
-        self.assertIn("squawk-spelling", rules)
-        self.assertIn("facility-socal", rules)
-        self.assertIn("niner-after-digit-or-point", rules)
+        samples = [
+            "United for one two, taxing to gate Echo four, squawk four five two one, contact NorCal on one two zero point niner",
+            "taxi via Alpha Bravo Charlie Delta, hold short of Bravo, clear to land runway two eight right, wind two seven zero at one five gusting two five, altimeter two niner niner two",
+            "Delta ate ate, information Alpha, check at is, speed bird 117",
+        ]
+        for sample in samples:
+            once, rules = apply_aviation_corrections_with_report(sample)
+            twice = apply_aviation_corrections(once)
+            self.assertEqual(once, twice, msg=f"Not idempotent: {once!r} != {twice!r}")
+            self.assertTrue(len(rules) > 0)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "description": "Curated FAA JO 7110.65 / ICAO Doc 4444 ATC vocabulary, 9 US region fixes, Whisper prompt segments, and deterministic post-transcription correction rules.",
+  "version": "1.1.0",
+  "description": "Curated FAA JO 7110.65 / ICAO Doc 4444 ATC vocabulary, 9 US region fixes, Whisper prompt segments, NATO/readout normalizers, and deterministic post-transcription correction rules.",
   "sources": [
     "FAA Order JO 7110.65 (Air Traffic Control)",
     "ICAO Doc 4444 (PANS-ATM)",
@@ -207,6 +207,8 @@
     { "telephony": "Singapore", "icao": "SIA", "iata": "SQ", "operator": "Singapore Airlines", "category": "international" },
     { "telephony": "Cathay", "icao": "CPA", "iata": "CX", "operator": "Cathay Pacific", "category": "international" },
     { "telephony": "Qantas", "icao": "QFA", "iata": "QF", "operator": "Qantas", "category": "international" },
+    { "telephony": "Aeromexico", "icao": "AMX", "iata": "AM", "operator": "Aeromexico", "category": "international" },
+    { "telephony": "Volaris", "icao": "VOI", "iata": "Y4", "operator": "Volaris", "category": "international" },
     { "telephony": "Lifeguard", "icao": "MED", "operator": "Air Ambulance / Medevac", "category": "special" },
     { "telephony": "Air Force One", "icao": "AF1", "operator": "USAF Presidential Transport", "category": "special" },
     { "telephony": "Reach", "icao": "RCH", "operator": "USAF Air Mobility Command", "category": "special" },
@@ -606,6 +608,174 @@
       "flags": "gi",
       "category": "callsigns",
       "description": "Capitalizes Mesa Airlines telephony 'Air Shuttle'."
+    },
+    {
+      "id": "callsign-jetblue",
+      "pattern": "\\b(?:jet\\s+blue|get\\s+blue|jet\\s+blew)\\b",
+      "replacement": "JetBlue",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of JetBlue ('jet blue', 'get blue', 'jet blew')."
+    },
+    {
+      "id": "callsign-southwest",
+      "pattern": "\\b(?:south\\s+west|soft\\s+west)\\b",
+      "replacement": "Southwest",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of Southwest ('south west', 'soft west')."
+    },
+    {
+      "id": "callsign-skywest",
+      "pattern": "\\b(?:sky\\s+west|sky\\s+was)\\b",
+      "replacement": "SkyWest",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of SkyWest ('sky west', 'sky was')."
+    },
+    {
+      "id": "callsign-united",
+      "pattern": "\\b(?:you\\s+knighted|unit\\s+it)\\b",
+      "replacement": "United",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of United ('you knighted', 'unit it')."
+    },
+    {
+      "id": "callsign-delta",
+      "pattern": "\\b(?:del\\s+ta|deta)\\b",
+      "replacement": "Delta",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of Delta ('del ta', 'deta')."
+    },
+    {
+      "id": "callsign-american",
+      "pattern": "\\b(?:a\\s+merican|merican)\\b",
+      "replacement": "American",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of American ('a merican', 'merican')."
+    },
+    {
+      "id": "callsign-alaska-cap",
+      "pattern": "\\balaska\\b(?=\\s+(?:\\d|zero|oh|one|won|two|too|to|tree|three|four|for|fife|five|six|seven|eight|ate|nine|niner|heavy|super|contact|monitor|climb|descend|cleared|turn|hold|taxi))",
+      "replacement": "Alaska",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Capitalizes Alaska Airlines callsign before numbers or ATC verbs."
+    },
+    {
+      "id": "callsign-fedex",
+      "pattern": "\\bfed\\s+ex\\b",
+      "replacement": "FedEx",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Joins 'fed ex' -> 'FedEx'."
+    },
+    {
+      "id": "callsign-envoy",
+      "pattern": "\\bin\\s+voy\\b(?=\\s+(?:\\d|zero|oh|one|won|two|too|to|tree|three|four|for|fife|five|six|seven|eight|ate|nine|niner|heavy|contact|monitor|climb|descend|cleared|turn|hold|taxi))",
+      "replacement": "Envoy",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes 'in voy' -> 'Envoy' in callsign context."
+    },
+    {
+      "id": "callsign-endeavor",
+      "pattern": "\\b(?:in\\s+dever|endeavour)\\b",
+      "replacement": "Endeavor",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes 'in dever'/'endeavour' -> 'Endeavor'."
+    },
+    {
+      "id": "callsign-aircanada",
+      "pattern": "\\bair\\s+can\\s+ada\\b",
+      "replacement": "Air Canada",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes split 'air can ada' -> 'Air Canada'."
+    },
+    {
+      "id": "callsign-lufthansa",
+      "pattern": "\\b(?:left\\s+hanza|loof\\s+tansa|luft\\s+hansa)\\b",
+      "replacement": "Lufthansa",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Fixes Whisper misrecognitions of Lufthansa."
+    },
+    {
+      "id": "callsign-westjet",
+      "pattern": "\\bwest\\s+jet\\b",
+      "replacement": "WestJet",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Joins 'west jet' -> 'WestJet'."
+    },
+    {
+      "id": "callsign-aeromexico",
+      "pattern": "\\baero\\s+mexico\\b",
+      "replacement": "Aeromexico",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Joins 'aero mexico' -> 'Aeromexico'."
+    },
+    {
+      "id": "nato-typo-alfa",
+      "pattern": "\\balfa\\b",
+      "replacement": "Alpha",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Normalizes ICAO spelling 'alfa' -> 'Alpha'."
+    },
+    {
+      "id": "nato-typo-juliette",
+      "pattern": "\\bjuliette\\b",
+      "replacement": "Juliett",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Normalizes 'juliette' -> 'Juliett'."
+    },
+    {
+      "id": "nato-typo-siera",
+      "pattern": "\\bsiera\\b",
+      "replacement": "Sierra",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Fixes Whisper typo 'siera' -> 'Sierra'."
+    },
+    {
+      "id": "nato-typo-wisky",
+      "pattern": "\\bwisky\\b",
+      "replacement": "Whiskey",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Fixes Whisper typo 'wisky' -> 'Whiskey'."
+    },
+    {
+      "id": "nato-typo-xray",
+      "pattern": "\\bx\\s+ray\\b",
+      "replacement": "X-ray",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Joins 'x ray' -> 'X-ray'."
+    },
+    {
+      "id": "nato-typo-pappa",
+      "pattern": "\\bpappa\\b",
+      "replacement": "Papa",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Fixes Whisper typo 'pappa' -> 'Papa'."
+    },
+    {
+      "id": "nato-typo-foxtrot",
+      "pattern": "\\bfox\\s+trot\\b",
+      "replacement": "Foxtrot",
+      "flags": "gi",
+      "category": "nato",
+      "description": "Joins 'fox trot' -> 'Foxtrot'."
     },
     {
       "id": "facility-socal",
