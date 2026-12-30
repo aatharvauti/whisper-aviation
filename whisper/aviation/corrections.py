@@ -144,7 +144,7 @@ _SQUAWK_SPOKEN_RE = re.compile(
 )
 
 _RUNWAY_SPOKEN_RE = re.compile(
-    rf"\b(?:runway|rwy)\s+(?:(\d{{1,2}})|({_STRICT_DIGIT_TOKEN_RE})(?:\s+({_STRICT_DIGIT_TOKEN_RE}))?)"
+    rf"\b(?:runway|rwy)\s+(?:(\d{{1,2}})|({_DIGIT_TOKEN_RE})(?:\s+({_DIGIT_TOKEN_RE}))?)"
     r"(?:\s+(left|right|center|centre|[LRC]))?\b",
     re.IGNORECASE,
 )
@@ -414,8 +414,12 @@ def normalize_runway(text: str) -> str:
         if match.group(1):
             num_str = match.group(1)
         else:
-            d1 = _STRICT_DIGIT_WORDS[match.group(2).lower()]
-            d2 = _STRICT_DIGIT_WORDS[match.group(3).lower()] if match.group(3) else ""
+            low1 = match.group(2).lower()
+            # Avoid turning standalone "runway to ..." into "RWY 02 ..." unless paired with a second digit.
+            if low1 == "to" and not match.group(3):
+                return match.group(0)
+            d1 = DIGIT_WORDS[low1]
+            d2 = DIGIT_WORDS[match.group(3).lower()] if match.group(3) else ""
             num_str = d1 + d2
         num = int(num_str)
         if not (1 <= num <= 36):

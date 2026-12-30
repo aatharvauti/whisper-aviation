@@ -198,6 +198,11 @@ class TestAviationCorrections(unittest.TestCase):
             ("squawk one two zero zero", "squawk 1200"),
             ("runway two eight right", "RWY 28R"),
             ("runway zero niner left", "RWY 09L"),
+            (
+                "United 412, taxi via A-B-C-D, hold short runway to eight left.",
+                "United 412, taxi via A-B-C-D, hold short RWY 28L.",
+            ),
+            ("runway to gate alpha", "runway to gate A"),
             ("clear to land runway two eight right", "cleared to land RWY 28R"),
             ("clear for takeoff runway 25 left", "cleared for takeoff RWY 25L"),
             (
