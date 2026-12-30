@@ -134,6 +134,14 @@ class TestAviationCorrections(unittest.TestCase):
                 "United 412, contact NorCal on one two zero point niner",
             ),
             (
+                "United 412, contact NorCal Departure on 120.9r.",
+                "United 412, contact NorCal Departure on 120.9.",
+            ),
+            (
+                "Switch to Los Angeles Center 132.85r",
+                "Switch to Los Angeles Center 132.85",
+            ),
+            (
                 "Delta 88, altimeter two miner niner two",
                 "Delta 88, altimeter two niner niner two",
             ),
@@ -208,6 +216,7 @@ class TestAviationCorrections(unittest.TestCase):
             "It was a taxing day at the office.",
             "We made a quick stop before dinner.",
             "The eagle landed near the coastal bridge.",
+            "Model 10.5r and amateur 145.9r are not airband frequencies.",
         ]
         for sentence in sentences:
             self.assertEqual(apply_aviation_corrections(sentence), sentence)

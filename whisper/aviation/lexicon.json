@@ -312,6 +312,14 @@
       "description": "Fixes trailing 'niner' in altimeter or frequency readouts."
     },
     {
+      "id": "freq-trailing-r-cleanup",
+      "pattern": "\\b(1[1-3]\\d\\.\\d{1,3})r\\b",
+      "replacement": "$1",
+      "flags": "gi",
+      "category": "numbers",
+      "description": "Removes stray trailing 'r' Whisper sometimes attaches to VHF airband frequencies from 'niner' (e.g. '120.9r' -> '120.9')."
+    },
+    {
       "id": "taxiing-spelling",
       "pattern": "\\b(?:taxing|taxi-ing)\\b(?=\\s+(?:to|via|on|across|into|off|out|past|behind|holding|short|alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|juliett?|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango|uniform|victor|whiskey|runway|ramp|gate|apron|terminal))",
       "replacement": "taxiing",
