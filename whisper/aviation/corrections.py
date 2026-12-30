@@ -208,7 +208,8 @@ _PAIR_WORD_RE = (
     r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:\s+(?:one|won|two|too|tree|three|four|for|fife|five|six|seven|eight|ate|nine|niner))?)"
 )
 _CALLSIGN_DIGITS_RE = re.compile(
-    rf"\b({_AIRLINE_RE})\s+((?:(?:{_DIGIT_TOKEN_RE}|{_PAIR_WORD_RE})(?:\s+(?:{_DIGIT_TOKEN_RE}|{_PAIR_WORD_RE})){{0,3}}))\b",
+    rf"\b({_AIRLINE_RE})\s+(?:(?:is|was|at|uh|um)\s+)?((?:(?:{_STRICT_DIGIT_TOKEN_RE})\s+hundred(?:\s+(?:and\s+)?(?:{_PAIR_WORD_RE}|{_STRICT_DIGIT_TOKEN_RE}))?(?!\s*(?:thousand|feet|ft|knots?|kts?|nm|miles?|deg|degrees?))|"
+    rf"(?:{_DIGIT_TOKEN_RE}|{_PAIR_WORD_RE})(?:\s+(?:{_DIGIT_TOKEN_RE}|{_PAIR_WORD_RE})){{0,3}}))\b",
     re.IGNORECASE,
 )
 
@@ -228,10 +229,15 @@ _NATO_SINGLE_WORD_RE = re.compile(rf"\b({_NATO_TOKEN_RE})\b", re.IGNORECASE)
 
 # Single NATO letter allowed only when anchored by explicit aviation context.
 _NATO_SINGLE_CONTEXT_RE = re.compile(
-    r"\b(information|info|atis|hold\s+short(?:\s+of)?|taxi(?:\s+via)?|taxiing(?:\s+via)?|"
-    r"via|exit(?:\s+at)?|vacate(?:\s+(?:at|via))?|cross\s+taxiway|taxiway|"
-    r"turn\s+(?:left|right)\s+(?:on|via)|terminal|concourse|pad)\s+"
+    r"\b(information|info|atis|hold\s+short(?:\s+of)?|hold\s+on|taxi(?:\s+via)?|taxiing(?:\s+via)?|"
+    r"via|exit(?:\s+at)?|vacate(?:\s+(?:at|via))?|cross\s+taxiway|at\s+taxiway|taxiway|"
+    r"turn\s+(?:left|right)\s+(?:on|via)|push(?:ing|back)?|spot|alley|ramp|apron|closure|closed|"
+    r"terminal|concourse|pad)\s+"
     rf"({_NATO_TOKEN_RE})\b",
+    re.IGNORECASE,
+)
+_NATO_SINGLE_TRAILING_CONTEXT_RE = re.compile(
+    rf"\b({_NATO_TOKEN_RE})\s+(closure|closed|ramp|apron|intersection|alley|spot|lane|taxiway|hold)\b",
     re.IGNORECASE,
 )
 _NATO_GATE_RE = re.compile(
@@ -300,6 +306,20 @@ def _parse_speed_phrase(phrase: str) -> Optional[str]:
 
 
 def _parse_callsign_number_tokens(tokens: List[str]) -> Optional[str]:
+    if (
+        len(tokens) >= 2
+        and tokens[1].lower() == "hundred"
+        and tokens[0].lower() in _STRICT_DIGIT_WORDS
+    ):
+        base = int(_STRICT_DIGIT_WORDS[tokens[0].lower()]) * 100
+        rest = [t for t in tokens[2:] if t.lower() != "and"]
+        if not rest:
+            return str(base)
+        rem = _parse_callsign_number_tokens(rest)
+        if rem is not None and len(rem) <= 2:
+            return str(base + int(rem))
+        return None
+
     out = ""
     i = 0
     while i < len(tokens):
@@ -462,6 +482,10 @@ def normalize_airline_callsign_digits(text: str) -> str:
             if prefix_num is not None:
                 return f"{airline} {prefix_num} {tokens[-1]}"
 
+        # Avoid turning altitude/distance phrases (e.g. "United four hundred feet") into "United 4 hundred feet".
+        if re.match(r"^(?:hundred|thousand|feet|ft|knots?|kts?|nm|miles?|deg|degrees?)\b", after, re.I):
+            return match.group(0)
+
         digits = _parse_callsign_number_tokens(tokens)
         if digits is None:
             return match.group(0)
@@ -506,9 +530,15 @@ def normalize_nato_phonetics(text: str) -> str:
         num = num_raw if num_raw.isdigit() else _STRICT_DIGIT_WORDS[num_raw.lower()]
         return f"{prefix} {letter}{num}"
 
+    def _replace_trailing_single(match: re.Match) -> str:
+        word = match.group(1).lower()
+        suffix = match.group(2)
+        return f"{NATO_TO_LETTER[word]} {suffix}"
+
     out = _TAIL_RE.sub(_replace_tail, text)
     out = _NATO_RUN_RE.sub(_replace_run, out)
     out = _NATO_SINGLE_CONTEXT_RE.sub(_replace_single, out)
+    out = _NATO_SINGLE_TRAILING_CONTEXT_RE.sub(_replace_trailing_single, out)
     out = _NATO_GATE_RE.sub(_replace_gate, out)
     return out
 

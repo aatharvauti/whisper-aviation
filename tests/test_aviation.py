@@ -66,7 +66,7 @@ class TestAviationLexicon(unittest.TestCase):
         self.assertTrue(os.path.isfile(LEXICON_PATH))
         with open(LEXICON_PATH, "r", encoding="utf-8") as handle:
             raw = json.load(handle)
-        self.assertEqual(raw["version"], "1.1.0")
+        self.assertEqual(raw["version"], "1.2.0")
         self.assertEqual(len(self.lexicon["natoAlphabet"]), 26)
         self.assertIn("niner", self.lexicon["aviationNumbers"])
         self.assertIn("tree", self.lexicon["aviationNumbers"])
@@ -282,6 +282,34 @@ class TestAviationCorrections(unittest.TestCase):
             twice = apply_aviation_corrections(once)
             self.assertEqual(once, twice, msg=f"Not idempotent: {once!r} != {twice!r}")
             self.assertTrue(len(rules) > 0)
+
+    def test_v120_hf_patterns_and_user_failure_samples(self) -> None:
+        cases = [
+            # Comma/filler-free callsigns
+            ("Alaska is 44, 10 rates, B-Z-Z 1.", "Alaska 4410 rates, B-Z-Z 1."),
+            ("United, five twenty, Roger.", "United 520, Roger."),
+            # Hundreds / tens / teens / oh
+            ("Alaska forty four ten", "Alaska 4410"),
+            ("Southwest eleven forty", "Southwest 1140"),
+            ("American two forty five", "American 245"),
+            ("Delta fifteen oh two", "Delta 1502"),
+            ("Qantas four ninety eight", "Qantas 498"),
+            ("JetBlue seven sixty seven", "JetBlue 767"),
+            ("United four hundred", "United 400"),
+            ("United five hundred and twenty", "United 520"),
+            ("United four hundred feet", "United four hundred feet"),
+            # Expanded NATO single-letter contexts
+            ("push Echo", "push E"),
+            ("the alpha closure", "the A closure"),
+            ("taxiway hotel", "taxiway H"),
+            # Spoken decimal frequency (HF EU/mixed)
+            ("contact tower on one two zero decimal niner", "contact tower on 120.9"),
+            # Real tartanaviation VHF errors
+            ("five xray pop", "five X-P"),
+            ("i l lost one zero", "ILS one zero"),
+        ]
+        for raw, expected in cases:
+            self.assertEqual(apply_aviation_corrections(raw), expected, msg=raw)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,294 @@
+{
+  "version": "1.2.0-spec",
+  "generatedFrom": [
+    "jacktol/ATC-ASR-Dataset (300/6497 rows sampled)",
+    "jlvdoorn/atco2-asr-atcosim (300/8092 rows sampled)",
+    "twangodev/tartanaviation-atc-labels (40/531050 US VHF rows sampled)"
+  ],
+  "observedStats": {
+    "euMixedSampleCount": 600,
+    "usSampleCount": 40,
+    "natoHitsPer600Rows": 726,
+    "decimalCount": 49,
+    "pointCount": 10,
+    "hundredsOrTensRows": 30,
+    "longMultiTurnRowsGe30Words": 19,
+    "topActions": [
+      { "term": "flight level", "count": 101 },
+      { "term": "contact", "count": 94 },
+      { "term": "climb", "count": 64 },
+      { "term": "identified", "count": 62 },
+      { "term": "niner", "count": 54 },
+      { "term": "decimal", "count": 50 },
+      { "term": "direct", "count": 37 },
+      { "term": "heading", "count": 33 },
+      { "term": "descend", "count": 27 },
+      { "term": "thousand", "count": 27 },
+      { "term": "knots", "count": 25 },
+      { "term": "wind", "count": 22 },
+      { "term": "degrees", "count": 22 },
+      { "term": "cleared to land", "count": 21 }
+    ]
+  },
+  "models": [
+    {
+      "repo": "borisdiakur/whisper-finetuned-for-ATC-ggml",
+      "file": "whisper-medium-v3-finetuned-for-ATC-ggml.bin",
+      "baseModel": "jacktol/whisper-medium.en-fine-tuned-for-ATC",
+      "params": "769M",
+      "approxSizeMb": 1534,
+      "wer": 15.08,
+      "werDataset": "jacktol/atc-dataset",
+      "license": "MIT",
+      "format": "ggml",
+      "runtime": "whisper-cli (Metal)",
+      "macRecommended": "step-1-drop-in"
+    },
+    {
+      "repo": "borisdiakur/whisper-finetuned-for-ATC-ggml",
+      "file": "whisper-large-v3-finetuned-for-ATC-ggml.bin",
+      "baseModel": "jacktol/whisper-large-v3-finetuned-for-ATC",
+      "params": "1.55B",
+      "approxSizeMb": 3095,
+      "wer": 6.5,
+      "werDataset": "jacktol/ATC-ASR-Dataset",
+      "license": "MIT",
+      "format": "ggml",
+      "runtime": "whisper-cli (Metal)",
+      "macRecommended": "step-3-max-accuracy"
+    },
+    {
+      "repo": "thomaseibner/whisper-large-v3-turbo-us-atc-v3",
+      "baseModel": "openai/whisper-large-v3-turbo",
+      "params": "809M + LoRA",
+      "wer": 20.6,
+      "identifierRecall": 89.48,
+      "werDataset": "KMSP live US VHF (0% overlap holdout: clean 15.88%, noisy 19.01%, severe 27.37%)",
+      "license": "MIT",
+      "format": "peft-lora",
+      "runtime": "PyTorch MPS or merge+GGML q5_0",
+      "macRecommended": "step-2-best-us-vhf"
+    },
+    {
+      "repo": "SingularityUS/ATC-whisper-turbo-v1",
+      "baseModel": "openai/whisper-large-v3-turbo",
+      "params": "809M",
+      "wer": 7.83,
+      "cer": 3.58,
+      "werDataset": "2024 ATCO2+ATCOSIM val",
+      "license": "other",
+      "format": "safetensors",
+      "runtime": "PyTorch MPS or GGML convert",
+      "macRecommended": "alternative-turbo"
+    },
+    {
+      "repo": "tclin/whisper-large-v3-turbo-atcosim-finetune",
+      "baseModel": "openai/whisper-large-v3-turbo",
+      "params": "809M",
+      "wer": 3.73,
+      "werDataset": "jlvdoorn/atco2-asr-atcosim",
+      "license": "MIT",
+      "format": "safetensors",
+      "runtime": "PyTorch MPS or GGML convert",
+      "macRecommended": "eu-atc-benchmark"
+    },
+    {
+      "repo": "jlvdoorn/whisper-large-v3-atco2-asr",
+      "baseModel": "openai/whisper-large-v3",
+      "params": "1.55B",
+      "wer": 17.04,
+      "werDataset": "ATCO2 eval",
+      "license": "Apache-2.0",
+      "format": "safetensors",
+      "runtime": "PyTorch",
+      "macRecommended": "reference"
+    },
+    {
+      "repo": "jlvdoorn/whisper-small.en-atco2-asr",
+      "baseModel": "openai/whisper-small.en",
+      "params": "244M",
+      "wer": 44.66,
+      "werDataset": "ATCO2 eval",
+      "license": "Apache-2.0",
+      "format": "safetensors",
+      "runtime": "PyTorch / CoreML (stebox/whisperkit-atc-coreml)",
+      "macRecommended": "low-ram-fallback"
+    },
+    {
+      "repo": "jlvdoorn/whisper-base.en-atco2-asr",
+      "baseModel": "openai/whisper-base.en",
+      "params": "74M",
+      "wer": 61.48,
+      "werDataset": "ATCO2 eval",
+      "license": "Apache-2.0",
+      "format": "safetensors",
+      "runtime": "PyTorch / ONNX (dudiiiy)",
+      "macRecommended": "not-recommended-for-noisy-vhf"
+    }
+  ],
+  "hallucinationPhrases": {
+    "stripPrefixes": [
+      "^thank you for allowing me to[^.!?]*[.!?]\\s*",
+      "^thanks? for watching[^.!?]*[.!?]\\s*",
+      "^thank you for listening[^.!?]*[.!?]\\s*",
+      "^please (?:like and )?subscribe[^.!?]*[.!?]\\s*",
+      "^i'?m sorry,? i didn'?t catch that[.!?]?\\s*"
+    ],
+    "dropExactMatches": [
+      "thank you",
+      "thank you.",
+      "thanks for watching",
+      "thanks for watching!",
+      "you",
+      "bye",
+      "bye.",
+      "subscribe",
+      "[blank_audio]",
+      "(static)",
+      "(music)",
+      "[inaudible]"
+    ],
+    "preserveAtcReadbacks": [
+      "roger",
+      "wilco",
+      "affirm",
+      "affirmative",
+      "negative",
+      "unable",
+      "standby",
+      "ident",
+      "say again",
+      "copy",
+      "checked",
+      "good day",
+      "good evening",
+      "good morning",
+      "go ahead"
+    ]
+  },
+  "fillerCleanupRules": [
+    {
+      "id": "airline-strip-comma-before-number",
+      "pattern": "\\b(United|Delta|American|Southwest|Alaska|JetBlue|Spirit|Frontier|Hawaiian|SkyWest|Brickyard|Envoy|Endeavor|FedEx|UPS|Speedbird|Lufthansa|Air Canada|WestJet|Virgin|Emirates|Qantas)\\s*,\\s+(?=\\d|zero|oh|one|won|two|too|to|tree|three|four|for|fife|five|six|seven|eight|ate|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)",
+      "replacement": "$1 ",
+      "flags": "gi",
+      "description": "Removes spurious comma Whisper inserts between airline name and flight number (e.g. 'United, five twenty' -> 'United five twenty')."
+    },
+    {
+      "id": "airline-strip-filler-is",
+      "pattern": "\\b(United|Delta|American|Southwest|Alaska|JetBlue|Spirit|Frontier|Hawaiian|SkyWest|Brickyard|Envoy|Endeavor|FedEx|UPS|Speedbird|Lufthansa)\\s+(?:is|was|at)\\s+(?=\\d{1,4}\\b)",
+      "replacement": "$1 ",
+      "flags": "gi",
+      "description": "Strips spurious 'is'/'was'/'at' filler between airline name and flight digits (e.g. 'Alaska is 44, 10' -> 'Alaska 44, 10')."
+    },
+    {
+      "id": "airline-join-comma-split-digits",
+      "pattern": "\\b(United|Delta|American|Southwest|Alaska|JetBlue|Spirit|Frontier|Hawaiian|SkyWest|Brickyard|Envoy|Endeavor|FedEx|UPS|Speedbird|Lufthansa)\\s+(\\d{1,2})\\s*,\\s*(\\d{2})\\b",
+      "replacement": "$1 $2$3",
+      "flags": "gi",
+      "description": "Joins comma-split flight number digits without commas (e.g. 'Alaska 44, 10' -> 'Alaska 4410')."
+    },
+    {
+      "id": "tartan-xray-pop-to-papa",
+      "pattern": "\\b(x[\\s-]?ray\\s+)pop\\b",
+      "replacement": "$1Papa",
+      "flags": "gi",
+      "description": "Observed in twangodev/tartanaviation-atc-labels: 'five xray pop' -> 'five xray Papa'."
+    },
+    {
+      "id": "tartan-il-lost-to-ils",
+      "pattern": "\\bi\\s+l\\s+lost\\b(?=\\s+(?:\\d|zero|one|two|three))",
+      "replacement": "ILS",
+      "flags": "gi",
+      "description": "Observed in twangodev/tartanaviation-atc-labels: 'i l lost one zero' -> 'ILS one zero'."
+    }
+  ],
+  "hundredsAndTensPatterns": [
+    { "input": "United, five twenty", "expected": "United 520" },
+    { "input": "Alaska is 44, 10", "expected": "Alaska 4410" },
+    { "input": "Alaska forty four ten", "expected": "Alaska 4410" },
+    { "input": "Southwest eleven forty", "expected": "Southwest 1140" },
+    { "input": "American two forty five", "expected": "American 245" },
+    { "input": "Delta fifteen oh two", "expected": "Delta 1502" },
+    { "input": "Qantas four ninety eight", "expected": "Qantas 498" },
+    { "input": "JetBlue seven sixty seven", "expected": "JetBlue 767" },
+    { "input": "United four hundred", "expected": "United 400" }
+  ],
+  "natoContextAdditions": {
+    "precedingContexts": [
+      "push",
+      "pushing",
+      "pushback",
+      "spot",
+      "alley",
+      "ramp",
+      "apron",
+      "closure",
+      "closed",
+      "short of",
+      "at taxiway",
+      "hold on"
+    ],
+    "trailingContexts": [
+      "closure",
+      "closed",
+      "ramp",
+      "apron",
+      "intersection",
+      "alley",
+      "spot",
+      "lane",
+      "taxiway",
+      "hold"
+    ],
+    "examples": [
+      { "input": "push Echo", "expected": "push E" },
+      { "input": "alpha closure", "expected": "A closure" },
+      { "input": "the alpha closure", "expected": "the A closure" },
+      { "input": "taxiway hotel", "expected": "taxiway H" }
+    ]
+  },
+  "airlineCompactAliases": [
+    { "telephony": "United", "iata": "UA", "icao": "UAL" },
+    { "telephony": "Alaska", "iata": "AS", "icao": "ASA" },
+    { "telephony": "Delta", "iata": "DL", "icao": "DAL" },
+    { "telephony": "American", "iata": "AA", "icao": "AAL" },
+    { "telephony": "Southwest", "iata": "WN", "icao": "SWA" },
+    { "telephony": "JetBlue", "iata": "B6", "icao": "JBU" },
+    { "telephony": "Spirit Wings", "iata": "NK", "icao": "NKS" },
+    { "telephony": "Frontier Flight", "iata": "F9", "icao": "FFT" },
+    { "telephony": "Hawaiian", "iata": "HA", "icao": "HAL" },
+    { "telephony": "SkyWest", "iata": "OO", "icao": "SKW" },
+    { "telephony": "Brickyard", "iata": "YX", "icao": "RPA" },
+    { "telephony": "Envoy", "iata": "MQ", "icao": "ENY" },
+    { "telephony": "Endeavor", "iata": "9E", "icao": "EDV" },
+    { "telephony": "FedEx", "iata": "FX", "icao": "FDX" },
+    { "telephony": "UPS", "iata": "5X", "icao": "UPS" },
+    { "telephony": "Speedbird", "iata": "BA", "icao": "BAW" },
+    { "telephony": "Lufthansa", "iata": "LH", "icao": "DLH" },
+    { "telephony": "Air Canada", "iata": "AC", "icao": "ACA" },
+    { "telephony": "WestJet", "iata": "WS", "icao": "WJA" },
+    { "telephony": "Qantas", "iata": "QF", "icao": "QFA" }
+  ],
+  "userRegressionSamples": [
+    {
+      "id": "user-alaska-4410",
+      "raw": "Thank you for allowing me to report the call from a week to further. Alaska is 44, 10 rates, B-Z-Z 1.",
+      "expectedNormalization": "Alaska 4410 (hallucination prefix stripped, filler 'is' removed, comma-split digits joined without commas)"
+    },
+    {
+      "id": "user-united-520-multiturn",
+      "raw": "United, five twenty, there's still about ready, so if you want to push Echo, of course I have a recent wait. United, five twenty, Roger, just calling back when you're ready. United, five twenty, Wilco.",
+      "expectedTurns": [
+        "United 520, ... push E ...",
+        "United 520, Roger, just calling back when you're ready.",
+        "United 520, Wilco."
+      ]
+    },
+    {
+      "id": "user-alpha-closure-ground",
+      "raw": "Alright, the ops was, I'm assuming, the alpha closure over there, go ahead. Affirmative, we're going to then be alpha closure, the takeoff and lift these two out of the community and hotel. Then, actually, the alpha and the other two. Okay, we'll show that up to you at a closer time, where's my clock?",
+      "expectedNormalization": "the A closure ... A closure (requires ATC fine-tuned model beyond ggml-base.en to eliminate ramp/static misrecognitions)"
+    }
+  ]
+}
