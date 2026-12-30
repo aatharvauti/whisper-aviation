@@ -1,0 +1,819 @@
+{
+  "version": "1.0.0",
+  "description": "Curated FAA JO 7110.65 / ICAO Doc 4444 ATC vocabulary, 9 US region fixes, Whisper prompt segments, and deterministic post-transcription correction rules.",
+  "sources": [
+    "FAA Order JO 7110.65 (Air Traffic Control)",
+    "ICAO Doc 4444 (PANS-ATM)",
+    "FAA Terminal Procedures Publications (STARs/SIDs)"
+  ],
+  "natoAlphabet": [
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Golf",
+    "Hotel",
+    "India",
+    "Juliett",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "X-ray",
+    "Yankee",
+    "Zulu"
+  ],
+  "aviationNumbers": [
+    "zero",
+    "oh",
+    "one",
+    "two",
+    "tree",
+    "three",
+    "four",
+    "fife",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "niner",
+    "nine",
+    "hundred",
+    "thousand",
+    "point",
+    "decimal"
+  ],
+  "radioWords": [
+    "roger",
+    "wilco",
+    "affirm",
+    "affirmative",
+    "negative",
+    "say again",
+    "readback",
+    "standby",
+    "disregard",
+    "unable",
+    "expedite",
+    "heavy",
+    "super",
+    "caution wake turbulence"
+  ],
+  "atcActionsAndClearances": [
+    "taxi",
+    "taxiing",
+    "pushback",
+    "clearance delivery",
+    "cleared for takeoff",
+    "cleared to land",
+    "cleared for the option",
+    "touch and go",
+    "stop and go",
+    "line up and wait",
+    "hold short",
+    "cross runway",
+    "vacate",
+    "exit",
+    "monitor",
+    "contact",
+    "frequency",
+    "squawk",
+    "ident",
+    "radar contact",
+    "radar services terminated",
+    "climb and maintain",
+    "descend and maintain",
+    "fly heading",
+    "direct",
+    "vectors",
+    "resume own navigation",
+    "intercept",
+    "localizer",
+    "glideslope",
+    "ILS",
+    "RNAV",
+    "RNP",
+    "VOR",
+    "visual approach",
+    "missed approach",
+    "go around",
+    "circling",
+    "downwind",
+    "base",
+    "final",
+    "upwind",
+    "crosswind",
+    "hold as published",
+    "altimeter",
+    "wind",
+    "gusts",
+    "visibility",
+    "ceiling",
+    "runway visual range",
+    "RVR",
+    "flight level",
+    "transition altitude",
+    "ATIS",
+    "D-ATIS",
+    "PDC",
+    "CPDLC"
+  ],
+  "opsAndEmergencyTerms": [
+    "LAHSO",
+    "TCAS",
+    "RA",
+    "TA",
+    "PIREP",
+    "SIGMET",
+    "AIRMET",
+    "METAR",
+    "TAF",
+    "NOTAM",
+    "windshear",
+    "microburst",
+    "RVSM",
+    "ETOPS",
+    "MAYDAY",
+    "PAN-PAN",
+    "souls on board",
+    "fuel remaining",
+    "divert",
+    "missed",
+    "balked landing",
+    "FOD",
+    "bird strike",
+    "deicing",
+    "flow control",
+    "ground stop",
+    "ground delay",
+    "EDCT",
+    "slot",
+    "progressive taxi",
+    "follow the greens",
+    "brake action",
+    "braking action good",
+    "braking action medium",
+    "braking action poor",
+    "runway condition code"
+  ],
+  "airlineCallsigns": [
+    { "telephony": "United", "icao": "UAL", "iata": "UA", "operator": "United Airlines", "category": "us-mainline" },
+    { "telephony": "Delta", "icao": "DAL", "iata": "DL", "operator": "Delta Air Lines", "category": "us-mainline" },
+    { "telephony": "American", "icao": "AAL", "iata": "AA", "operator": "American Airlines", "category": "us-mainline" },
+    { "telephony": "Southwest", "icao": "SWA", "iata": "WN", "operator": "Southwest Airlines", "category": "us-mainline" },
+    { "telephony": "Alaska", "icao": "ASA", "iata": "AS", "operator": "Alaska Airlines", "category": "us-mainline" },
+    { "telephony": "JetBlue", "icao": "JBU", "iata": "B6", "operator": "JetBlue Airways", "category": "us-mainline" },
+    { "telephony": "Spirit Wings", "icao": "NKS", "iata": "NK", "operator": "Spirit Airlines", "category": "us-mainline" },
+    { "telephony": "Frontier Flight", "icao": "FFT", "iata": "F9", "operator": "Frontier Airlines", "category": "us-mainline" },
+    { "telephony": "Hawaiian", "icao": "HAL", "iata": "HA", "operator": "Hawaiian Airlines", "category": "us-mainline" },
+    { "telephony": "Sun Country", "icao": "SCX", "iata": "SY", "operator": "Sun Country Airlines", "category": "us-mainline" },
+    { "telephony": "Allegiant", "icao": "AAY", "iata": "G4", "operator": "Allegiant Air", "category": "us-mainline" },
+    { "telephony": "Moxy", "icao": "MXY", "iata": "MX", "operator": "Breeze Airways", "category": "us-mainline" },
+    { "telephony": "Avelo", "icao": "VXP", "iata": "XP", "operator": "Avelo Airlines", "category": "us-mainline" },
+    { "telephony": "SkyWest", "icao": "SKW", "iata": "OO", "operator": "SkyWest Airlines", "category": "us-regional" },
+    { "telephony": "Brickyard", "icao": "RPA", "iata": "YX", "operator": "Republic Airways", "category": "us-regional" },
+    { "telephony": "Envoy", "icao": "ENY", "iata": "MQ", "operator": "Envoy Air", "category": "us-regional" },
+    { "telephony": "Endeavor", "icao": "EDV", "iata": "9E", "operator": "Endeavor Air", "category": "us-regional" },
+    { "telephony": "Blue Streak", "icao": "JIA", "iata": "OH", "operator": "PSA Airlines", "category": "us-regional" },
+    { "telephony": "Air Shuttle", "icao": "ASH", "iata": "YV", "operator": "Mesa Airlines", "category": "us-regional" },
+    { "telephony": "FedEx", "icao": "FDX", "iata": "FX", "operator": "FedEx Express", "category": "cargo" },
+    { "telephony": "UPS", "icao": "UPS", "iata": "5X", "operator": "UPS Airlines", "category": "cargo" },
+    { "telephony": "Giant", "icao": "GTI", "iata": "5Y", "operator": "Atlas Air", "category": "cargo" },
+    { "telephony": "Polar", "icao": "PAC", "iata": "PO", "operator": "Polar Air Cargo", "category": "cargo" },
+    { "telephony": "Connie", "icao": "CKS", "iata": "K4", "operator": "Kalitta Air", "category": "cargo" },
+    { "telephony": "Air Canada", "icao": "ACA", "iata": "AC", "operator": "Air Canada", "category": "international" },
+    { "telephony": "WestJet", "icao": "WJA", "iata": "WS", "operator": "WestJet", "category": "international" },
+    { "telephony": "Speedbird", "icao": "BAW", "iata": "BA", "operator": "British Airways", "category": "international" },
+    { "telephony": "Lufthansa", "icao": "DLH", "iata": "LH", "operator": "Lufthansa", "category": "international" },
+    { "telephony": "Air France", "icao": "AFR", "iata": "AF", "operator": "Air France", "category": "international" },
+    { "telephony": "KLM", "icao": "KLM", "iata": "KL", "operator": "KLM Royal Dutch Airlines", "category": "international" },
+    { "telephony": "Virgin", "icao": "VIR", "iata": "VS", "operator": "Virgin Atlantic", "category": "international" },
+    { "telephony": "Shamrock", "icao": "EIN", "iata": "EI", "operator": "Aer Lingus", "category": "international" },
+    { "telephony": "All Nippon", "icao": "ANA", "iata": "NH", "operator": "All Nippon Airways", "category": "international" },
+    { "telephony": "Japan Air", "icao": "JAL", "iata": "JL", "operator": "Japan Airlines", "category": "international" },
+    { "telephony": "Emirates", "icao": "UAE", "iata": "EK", "operator": "Emirates", "category": "international" },
+    { "telephony": "Qatari", "icao": "QTR", "iata": "QR", "operator": "Qatar Airways", "category": "international" },
+    { "telephony": "Singapore", "icao": "SIA", "iata": "SQ", "operator": "Singapore Airlines", "category": "international" },
+    { "telephony": "Cathay", "icao": "CPA", "iata": "CX", "operator": "Cathay Pacific", "category": "international" },
+    { "telephony": "Qantas", "icao": "QFA", "iata": "QF", "operator": "Qantas", "category": "international" },
+    { "telephony": "Lifeguard", "icao": "MED", "operator": "Air Ambulance / Medevac", "category": "special" },
+    { "telephony": "Air Force One", "icao": "AF1", "operator": "USAF Presidential Transport", "category": "special" },
+    { "telephony": "Reach", "icao": "RCH", "operator": "USAF Air Mobility Command", "category": "special" },
+    { "telephony": "Coast Guard", "icao": "CG", "operator": "US Coast Guard", "category": "special" }
+  ],
+  "regions": {
+    "bay-area": {
+      "label": "Bay Area",
+      "airports": ["KSFO", "KOAK", "KSJC", "KSQL", "KPAO"],
+      "tracons": ["NCT"],
+      "centers": ["ZOA"],
+      "facilities": ["NorCal", "Oakland Center"],
+      "fixes": ["BDEGA", "SERFR", "DYAMD", "PIRAT", "BRINY", "ARGGG"]
+    },
+    "pnw": {
+      "label": "Pacific Northwest",
+      "airports": ["KSEA", "KBFI", "KPDX", "KPAE"],
+      "tracons": ["S46", "P80"],
+      "centers": ["ZSE"],
+      "facilities": ["Seattle", "Portland", "Seattle Center"],
+      "fixes": ["HAWKZ", "MARNR", "CHINS", "GLASR", "JAWBN", "SKYKO"]
+    },
+    "socal": {
+      "label": "Southern California",
+      "airports": ["KLAX", "KSAN", "KBUR", "KSNA", "KLGB", "KONT", "KVNY"],
+      "tracons": ["SCT"],
+      "centers": ["ZLA"],
+      "facilities": ["SoCal", "Los Angeles Center"],
+      "fixes": ["RIIVR", "ANJLL", "SYMON", "GADDO", "HLYWD", "IRNMN", "BAYST"]
+    },
+    "phx-las": {
+      "label": "Phoenix / Las Vegas",
+      "airports": ["KPHX", "KDVT", "KSDL", "KLAS", "KVGT"],
+      "tracons": ["P50", "L30"],
+      "centers": ["ZAB", "ZLA"],
+      "facilities": ["Phoenix", "Las Vegas", "Albuquerque Center"],
+      "fixes": ["EAGUL", "CHOWW", "COKTL", "GAMES", "JAYSN", "RKSTR", "RNDRZ"]
+    },
+    "ord": {
+      "label": "Chicago / ORD",
+      "airports": ["KORD", "KMDW"],
+      "tracons": ["C90"],
+      "centers": ["ZAU"],
+      "facilities": ["Chicago", "Chicago Center"],
+      "fixes": ["BENKY", "ERNNY", "ESSPO", "FYTTE", "MADII", "SHAIN", "TRTLL", "WATSN"]
+    },
+    "dc-md": {
+      "label": "DCA / IAD / Maryland",
+      "airports": ["KDCA", "KIAD", "KBWI"],
+      "tracons": ["PCT"],
+      "centers": ["ZDC"],
+      "facilities": ["Potomac", "Washington Center"],
+      "fixes": ["CAPSS", "CLIPR", "DEALE", "FRDMM", "NUMMY", "CAVLR", "COATT", "DELRO", "GIBBZ", "HYPER"]
+    },
+    "ny-nj": {
+      "label": "NY / NJ (3 Airports)",
+      "airports": ["KJFK", "KEWR", "KLGA"],
+      "tracons": ["N90"],
+      "centers": ["ZNY"],
+      "facilities": ["New York", "New York Center"],
+      "fixes": ["ROBER", "LENDY", "CAMRN"]
+    },
+    "mia": {
+      "label": "Miami",
+      "airports": ["KMIA", "KFLL", "KPBI"],
+      "tracons": ["MIA"],
+      "centers": ["ZMA"],
+      "facilities": ["Miami", "Miami Center"],
+      "fixes": ["BNFSH", "CSTAL", "SNDBR"]
+    },
+    "tx": {
+      "label": "Texas (AUS / DFW / IAH)",
+      "airports": ["KAUS", "KDFW", "KDAL", "KIAH", "KHOU"],
+      "tracons": ["D10", "I90", "AUS"],
+      "centers": ["ZFW", "ZHU"],
+      "facilities": ["Regional", "Houston", "Austin", "Fort Worth Center", "Houston Center"],
+      "fixes": ["BEREE", "BOOVE", "BRDJE", "CABBY", "DRLLR", "BAZBL", "DOOBI", "GESNR", "HTOWN", "RIICE", "TEJAS"]
+    }
+  },
+  "correctionRules": [
+    {
+      "id": "niner-after-digit-or-point",
+      "pattern": "\\b(point|decimal|zero|oh|one|two|tree|three|four|fife|five|six|seven|eight|nine|niner|altimeter|heading|squawk|runway|flight\\s+level)\\s+(?:miner|minor|nina)\\b",
+      "replacement": "$1 niner",
+      "flags": "gi",
+      "category": "numbers",
+      "description": "Fixes Whisper hearing 'niner' as 'miner'/'minor'/'nina' after numeric or ATC cue words."
+    },
+    {
+      "id": "niner-before-point-or-digit",
+      "pattern": "\\b(?:miner|minor|nina)\\s+(point|decimal|zero|oh|one|two|tree|three|four|fife|five|six|seven|eight|nine|niner|thousand|hundred)\\b",
+      "replacement": "niner $1",
+      "flags": "gi",
+      "category": "numbers",
+      "description": "Fixes Whisper hearing 'niner' as 'miner'/'minor'/'nina' before point/decimal/digit words."
+    },
+    {
+      "id": "niner-standalone-num-chain",
+      "pattern": "\\b(two|three|tree|four|five|fife|six|seven|eight|nine|niner)\\s+(?:miner|minor|nina)\\b",
+      "replacement": "$1 niner",
+      "flags": "gi",
+      "category": "numbers",
+      "description": "Fixes trailing 'niner' in altimeter or frequency readouts."
+    },
+    {
+      "id": "taxiing-spelling",
+      "pattern": "\\b(?:taxing|taxi-ing)\\b(?=\\s+(?:to|via|on|across|into|off|out|past|behind|holding|short|alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|juliett?|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango|uniform|victor|whiskey|runway|ramp|gate|apron|terminal))",
+      "replacement": "taxiing",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'taxing' -> 'taxiing' in ground movement context without changing unrelated English."
+    },
+    {
+      "id": "squawk-spelling",
+      "pattern": "\\b(?:squak|skwak|squock|scock|squark)\\b",
+      "replacement": "squawk",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes common Whisper misspellings of 'squawk'."
+    },
+    {
+      "id": "ident-spelling",
+      "pattern": "\\b(?:eye\\s+dent|i\\s+dent)\\b",
+      "replacement": "ident",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes split transcription of transponder 'ident'."
+    },
+    {
+      "id": "mayday-garble",
+      "pattern": "\\b(?:made\\s+a|may\\s+day)\\b(?=\\s*,?\\s*(?:made\\s+a|may\\s+day|mayday|engine|fire|emergency|fuel|declaring|souls|pan))",
+      "replacement": "MAYDAY",
+      "flags": "gi",
+      "category": "emergency",
+      "description": "Fixes 'made a' / 'may day' -> 'MAYDAY' in emergency distress context."
+    },
+    {
+      "id": "mayday-after-mayday",
+      "pattern": "\\b(MAYDAY\\s*,?\\s*)(?:made\\s+a|may\\s+day)\\b",
+      "replacement": "$1MAYDAY",
+      "flags": "gi",
+      "category": "emergency",
+      "description": "Fixes repeated distress call where second/third 'MAYDAY' is misheard."
+    },
+    {
+      "id": "pan-pan-format",
+      "pattern": "\\bpan\\s+pan\\b",
+      "replacement": "PAN-PAN",
+      "flags": "gi",
+      "category": "emergency",
+      "description": "Normalizes urgency call 'pan pan' to 'PAN-PAN'."
+    },
+    {
+      "id": "datis-spelling",
+      "pattern": "\\b(?:d\\s+at\\s+is|dee\\s+at\\s+is|d\\s+atis|d-at\\s+is)\\b",
+      "replacement": "D-ATIS",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'D-ATIS'."
+    },
+    {
+      "id": "atis-spelling",
+      "pattern": "\\b(information|info|with|have|check|copy|current|get|monitor|on|got)\\s+(?:at\\s+is|a\\s+tis|8\\s+is|addis)\\b",
+      "replacement": "$1 ATIS",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes 'at is' / 'a tis' -> 'ATIS' when preceded by ATIS context words."
+    },
+    {
+      "id": "atis-before-letter",
+      "pattern": "\\b(?:at\\s+is|a\\s+tis|8\\s+is)\\s+(information|info|alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|india|juliett?|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango|uniform|victor|whiskey|x-?ray|yankee|zulu)\\b",
+      "replacement": "ATIS $1",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes 'at is' -> 'ATIS' before phonetic designator or 'information'."
+    },
+    {
+      "id": "rnav-spelling",
+      "pattern": "\\b(?:r\\s+nav|are\\s+nav|r-nav)\\b",
+      "replacement": "RNAV",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'RNAV'."
+    },
+    {
+      "id": "ils-spelling",
+      "pattern": "\\b(?:i\\s+l\\s+s|eye\\s+el\\s+ess|i\\.l\\.s\\.?)\\b",
+      "replacement": "ILS",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'ILS'."
+    },
+    {
+      "id": "vor-spelling",
+      "pattern": "\\b(?:v\\s+o\\s+r|vee\\s+oh\\s+are|v\\.o\\.r\\.?)\\b",
+      "replacement": "VOR",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'VOR'."
+    },
+    {
+      "id": "rvr-spelling",
+      "pattern": "\\b(?:r\\s+v\\s+r|r\\.v\\.r\\.?)\\b",
+      "replacement": "RVR",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'RVR'."
+    },
+    {
+      "id": "tcas-spelling",
+      "pattern": "\\b(?:t\\s+cass|tee\\s+cass|t-cas|t\\s+cas)\\b",
+      "replacement": "TCAS",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes split transcription of 'TCAS'."
+    },
+    {
+      "id": "lahso-spelling",
+      "pattern": "\\b(?:la\\s+so|lah\\s+so|lasso)\\b(?=\\s+(?:in\\s+effect|active|operations|runway|hold))",
+      "replacement": "LAHSO",
+      "flags": "gi",
+      "category": "acronyms",
+      "description": "Fixes 'la so'/'lasso' -> 'LAHSO' in runway operations context."
+    },
+    {
+      "id": "pirep-spelling",
+      "pattern": "\\b(?:pie\\s+rep|pi\\s+rep|py\\s+rep)\\b",
+      "replacement": "PIREP",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes split transcription of 'PIREP'."
+    },
+    {
+      "id": "sigmet-spelling",
+      "pattern": "\\b(?:sig\\s+met|cygnet)\\b(?=\\s+(?:active|valid|issued|advisory|convective|for))|\\bsig\\s+met\\b",
+      "replacement": "SIGMET",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes split transcription of 'SIGMET'."
+    },
+    {
+      "id": "airmet-spelling",
+      "pattern": "\\bair\\s+met\\b",
+      "replacement": "AIRMET",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes split transcription of 'AIRMET'."
+    },
+    {
+      "id": "metar-spelling",
+      "pattern": "\\b(?:me\\s+tar|meet\\s+ar|meter)\\b(?=\\s+(?:report|for|shows|updated|issued|k[a-z]{3}))|\\b(?:me\\s+tar|meet\\s+ar)\\b",
+      "replacement": "METAR",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes split transcription of 'METAR'."
+    },
+    {
+      "id": "notam-spelling",
+      "pattern": "\\b(?:no\\s+tam|note\\s+am|no-tam)\\b",
+      "replacement": "NOTAM",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes split transcription of 'NOTAM'."
+    },
+    {
+      "id": "windshear-spelling",
+      "pattern": "\\bwind\\s+sheer\\b",
+      "replacement": "windshear",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Fixes 'wind sheer' -> 'windshear'."
+    },
+    {
+      "id": "microburst-spelling",
+      "pattern": "\\bmicro\\s+burst\\b",
+      "replacement": "microburst",
+      "flags": "gi",
+      "category": "weather",
+      "description": "Normalizes 'micro burst' -> 'microburst'."
+    },
+    {
+      "id": "wilco-spelling",
+      "pattern": "\\b(?:wil\\s+co|will\\s+co)\\b",
+      "replacement": "wilco",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Normalizes 'wil co'/'will co' -> 'wilco'."
+    },
+    {
+      "id": "altimeter-spelling",
+      "pattern": "\\b(?:alt\\s+meter|ultimeter|altimiter)\\b",
+      "replacement": "altimeter",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes misheard 'altimeter'."
+    },
+    {
+      "id": "glideslope-spelling",
+      "pattern": "\\bglide\\s+slope\\b",
+      "replacement": "glideslope",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Normalizes 'glide slope' -> 'glideslope'."
+    },
+    {
+      "id": "localizer-spelling",
+      "pattern": "\\blocal\\s+riser\\b",
+      "replacement": "localizer",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'local riser' -> 'localizer'."
+    },
+    {
+      "id": "line-up-and-wait",
+      "pattern": "\\bline\\s+up\\s+and\\s+weight\\b",
+      "replacement": "line up and wait",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'line up and weight' -> 'line up and wait'."
+    },
+    {
+      "id": "cleared-for-takeoff",
+      "pattern": "\\bclear\\s+for\\s+(take\\s*off|the\\s+option)\\b",
+      "replacement": "cleared for $1",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'clear for takeoff/the option' -> 'cleared for takeoff/the option'."
+    },
+    {
+      "id": "cleared-to-land",
+      "pattern": "\\bclear\\s+to\\s+land\\b",
+      "replacement": "cleared to land",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'clear to land' -> 'cleared to land'."
+    },
+    {
+      "id": "caution-wake-turbulence",
+      "pattern": "\\bcaution\\s+week\\s+turbulence\\b",
+      "replacement": "caution wake turbulence",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Fixes 'caution week turbulence' -> 'caution wake turbulence'."
+    },
+    {
+      "id": "readback-pushback-deicing",
+      "pattern": "\\bread\\s+back\\b(?=\\s+(?:correct|is\\s+correct|verified))",
+      "replacement": "readback",
+      "flags": "gi",
+      "category": "phraseology",
+      "description": "Normalizes 'read back correct' -> 'readback correct'."
+    },
+    {
+      "id": "deicing-spelling",
+      "pattern": "\\bde[\\s-]+icing\\b",
+      "replacement": "deicing",
+      "flags": "gi",
+      "category": "ops",
+      "description": "Normalizes 'de-icing'/'de icing' -> 'deicing'."
+    },
+    {
+      "id": "callsign-speedbird",
+      "pattern": "\\bspeed\\s+bird\\b",
+      "replacement": "Speedbird",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Joins British Airways telephony 'speed bird' -> 'Speedbird'."
+    },
+    {
+      "id": "callsign-brickyard",
+      "pattern": "\\bbrick\\s+yard\\b",
+      "replacement": "Brickyard",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Joins Republic Airways telephony 'brick yard' -> 'Brickyard'."
+    },
+    {
+      "id": "callsign-bluestreak",
+      "pattern": "\\bblue\\s+streak\\b",
+      "replacement": "Blue Streak",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Capitalizes PSA Airlines telephony 'Blue Streak'."
+    },
+    {
+      "id": "callsign-airshuttle",
+      "pattern": "\\bair\\s+shuttle\\b",
+      "replacement": "Air Shuttle",
+      "flags": "gi",
+      "category": "callsigns",
+      "description": "Capitalizes Mesa Airlines telephony 'Air Shuttle'."
+    },
+    {
+      "id": "facility-socal",
+      "pattern": "\\bso\\s+cal\\b",
+      "replacement": "SoCal",
+      "flags": "gi",
+      "category": "facilities",
+      "description": "Normalizes 'so cal' -> 'SoCal'."
+    },
+    {
+      "id": "facility-norcal",
+      "pattern": "\\bnor\\s+cal\\b",
+      "replacement": "NorCal",
+      "flags": "gi",
+      "category": "facilities",
+      "description": "Normalizes 'nor cal' -> 'NorCal'."
+    },
+    {
+      "id": "fix-bdega",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+bodega\\b",
+      "replacement": "$1 BDEGA",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'bodega' -> 'BDEGA' (KSFO STAR) in routing context."
+    },
+    {
+      "id": "fix-serfr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+surfer\\b",
+      "replacement": "$1 SERFR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'surfer' -> 'SERFR' (KSFO STAR) in routing context."
+    },
+    {
+      "id": "fix-dyamd",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+diamond\\b",
+      "replacement": "$1 DYAMD",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'diamond' -> 'DYAMD' (KSFO STAR) in routing context."
+    },
+    {
+      "id": "fix-pirat",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+pirate\\b",
+      "replacement": "$1 PIRAT",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'pirate' -> 'PIRAT' (KSFO STAR) in routing context."
+    },
+    {
+      "id": "fix-riivr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+river\\b",
+      "replacement": "$1 RIIVR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'river' -> 'RIIVR' (KLAX STAR) in routing context."
+    },
+    {
+      "id": "fix-anjll",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+angel\\b",
+      "replacement": "$1 ANJLL",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'angel' -> 'ANJLL' (KLAX STAR) in routing context."
+    },
+    {
+      "id": "fix-symon",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+simon\\b",
+      "replacement": "$1 SYMON",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'simon' -> 'SYMON' (KLAX STAR) in routing context."
+    },
+    {
+      "id": "fix-hlywd",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+hollywood\\b",
+      "replacement": "$1 HLYWD",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'hollywood' -> 'HLYWD' (KLAX STAR) in routing context."
+    },
+    {
+      "id": "fix-irnmn",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+iron\\s+man\\b",
+      "replacement": "$1 IRNMN",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'iron man' -> 'IRNMN' (KLAX STAR) in routing context."
+    },
+    {
+      "id": "fix-rober",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+(?:rover|robert)\\b",
+      "replacement": "$1 ROBER",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'rover'/'robert' -> 'ROBER' (KJFK STAR) in routing context."
+    },
+    {
+      "id": "fix-camrn",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+cameron\\b",
+      "replacement": "$1 CAMRN",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'cameron' -> 'CAMRN' (KJFK STAR) in routing context."
+    },
+    {
+      "id": "fix-eagul",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+eagle\\b",
+      "replacement": "$1 EAGUL",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'eagle' -> 'EAGUL' (KPHX STAR) in routing context."
+    },
+    {
+      "id": "fix-hawkz",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+hawks\\b",
+      "replacement": "$1 HAWKZ",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'hawks' -> 'HAWKZ' (KSEA STAR) in routing context."
+    },
+    {
+      "id": "fix-marnr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+mariner\\b",
+      "replacement": "$1 MARNR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'mariner' -> 'MARNR' (KSEA STAR) in routing context."
+    },
+    {
+      "id": "fix-glasr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+glacier\\b",
+      "replacement": "$1 GLASR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'glacier' -> 'GLASR' (KSEA STAR) in routing context."
+    },
+    {
+      "id": "fix-rkstr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+rockstar\\b",
+      "replacement": "$1 RKSTR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'rockstar' -> 'RKSTR' (KLAS STAR) in routing context."
+    },
+    {
+      "id": "fix-rndrz",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+rendezvous\\b",
+      "replacement": "$1 RNDRZ",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'rendezvous' -> 'RNDRZ' (KLAS STAR) in routing context."
+    },
+    {
+      "id": "fix-frdmm",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+freedom\\b",
+      "replacement": "$1 FRDMM",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'freedom' -> 'FRDMM' (KDCA STAR) in routing context."
+    },
+    {
+      "id": "fix-clipr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+clipper\\b",
+      "replacement": "$1 CLIPR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'clipper' -> 'CLIPR' (KDCA STAR) in routing context."
+    },
+    {
+      "id": "fix-cavlr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+cavalier\\b",
+      "replacement": "$1 CAVLR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'cavalier' -> 'CAVLR' (KIAD STAR) in routing context."
+    },
+    {
+      "id": "fix-sndbr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+sandbar\\b",
+      "replacement": "$1 SNDBR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'sandbar' -> 'SNDBR' (KMIA STAR) in routing context."
+    },
+    {
+      "id": "fix-cstal",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+coastal\\b",
+      "replacement": "$1 CSTAL",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'coastal' -> 'CSTAL' (KMIA STAR) in routing context."
+    },
+    {
+      "id": "fix-bnfsh",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+bonefish\\b",
+      "replacement": "$1 BNFSH",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'bonefish' -> 'BNFSH' (KMIA STAR) in routing context."
+    },
+    {
+      "id": "fix-drllr",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+driller\\b",
+      "replacement": "$1 DRLLR",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'driller' -> 'DRLLR' (KIAH STAR) in routing context."
+    },
+    {
+      "id": "fix-brdje",
+      "pattern": "\\b(direct|via|cleared|expect|cross|hold\\s+at|proceed\\s+direct|join|on\\s+the)\\s+bridge\\b",
+      "replacement": "$1 BRDJE",
+      "flags": "gi",
+      "category": "fixes",
+      "description": "Maps 'bridge' -> 'BRDJE' (KDFW STAR) in routing context."
+    }
+  ]
+}

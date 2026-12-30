@@ -155,6 +155,28 @@ print(result.text)
 Please use the [🙌 Show and tell](https://github.com/openai/whisper/discussions/categories/show-and-tell) category in Discussions for sharing more example usages of Whisper and third-party extensions such as web demos, integrations with other tools, ports for different platforms, etc.
 
 
+## Aviation / ATC Extension
+
+This fork adds a zero-dependency aviation package under `whisper/aviation/` grounded in FAA Order JO 7110.65, ICAO Doc 4444, and FAA Terminal Procedures:
+
+- **`whisper/aviation/lexicon.json`**: Single-source-of-truth JSON lexicon covering all 26 NATO phonetic letters, aviation numbers and radio words, core ATC clearances/actions, ops/weather/emergency terms (`LAHSO`, `TCAS`, `PIREP`, `SIGMET`, `AIRMET`, `METAR`, `NOTAM`, `MAYDAY`, `PAN-PAN`), 43 airline/cargo/special telephony callsigns, 9 US regions with verified STAR/arrival fixes, and deterministic regex `correctionRules` (compatible with both Python `re` and JS `RegExp`).
+- **`whisper/aviation/prompts.py`**: Builds compact Whisper `--prompt` strings that stay under the 224-token prompt limit (with optional `--region` and dynamic active `--callsign` injection).
+- **`whisper/aviation/corrections.py`**: Applies deterministic, context-anchored post-transcription corrections for common Whisper ATC errors (`miner -> niner`, `taxing -> taxiing`, `squak -> squawk`, `made a -> MAYDAY`, `at is -> ATIS`, `r nav -> RNAV`, `i l s -> ILS`, `line up and weight -> line up and wait`, regional STAR fixes in routing context).
+
+Print a ready-to-use `whisper-cli` prompt (works standalone without PyTorch):
+
+```bash
+python3 whisper/aviation/prompts.py
+python3 whisper/aviation/prompts.py --region socal --callsign UAL412
+```
+
+Run the aviation unit tests:
+
+```bash
+python3 -m unittest tests/test_aviation.py
+```
+
+
 ## License
 
 Whisper's code and model weights are released under the MIT License. See [LICENSE](https://github.com/openai/whisper/blob/main/LICENSE) for further details.

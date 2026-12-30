@@ -3,3 +3,4 @@ include README.md
 include LICENSE
 include whisper/assets/*
 include whisper/normalizers/english.json
+include whisper/aviation/lexicon.json
